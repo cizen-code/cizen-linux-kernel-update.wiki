@@ -29,14 +29,15 @@ entre ejecuciones.
 ## Uso
 
 ```bash
-~/kernel-update-menu.sh          # sin versión remota (consulta hábil)
-~/kernel-update-menu.sh <remote> # con versión remota en el encabezado
+/usr/local/bin/kernel-update/kernel-update-menu.sh          # sin versión remota (consulta hábil)
+/usr/local/bin/kernel-update/kernel-update-menu.sh <remote> # con versión remota en el encabezado
 ```
 
 ## Variables de entorno
 
-- `CIZEN_KERNEL_SCRIPT` — ruta de `kernel-update.sh` (por defecto `$HOME/kernel-update.sh`)
+- `CIZEN_KERNEL_SCRIPT` — ruta de `kernel-update.sh` (por defecto `/usr/local/bin/kernel-update/kernel-update.sh`)
 - `CIZEN_KERNEL_MENU_SCRIPT` — ruta del menú
+- `CIZEN_CONFIG_DIR` — dir de configs base (por defecto `<dir del script>/profiles`)
 - `KERNEL_RELEASES_JSON_URL` — fuente de releases.json (por defecto kernel.org)
 
 ## Atajos equivalentes en `~/.bashrc`

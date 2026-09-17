@@ -8,17 +8,19 @@ copias para publicar.
 
 | Operativo (sistema) | Espejo en el repo |
 |---|---|
-| `~/kernel-update.sh` | `kernel-update/kernel-update.sh` |
-| `~/kernel-update-notify.sh` | `kernel-update/kernel-update-notify.sh` |
-| `~/kernel-update-menu.sh` | `kernel-update/kernel-update-menu.sh` |
-| `~/profiles/cizen-optiplex7050.conf` | `kernel-update/profiles/` |
-| `/usr/local/bin/arch-*.sh` | `arch-update-checker/` |
+| `/usr/local/bin/kernel-update/kernel-update.sh` | `kernel-update/kernel-update.sh` |
+| `/usr/local/bin/kernel-update/kernel-update-notify.sh` | `kernel-update/kernel-update-notify.sh` |
+| `/usr/local/bin/kernel-update/kernel-update-menu.sh` | `kernel-update/kernel-update-menu.sh` |
+| `/usr/local/bin/kernel-update/profiles/` | `kernel-update/profiles/` |
+| `/usr/local/bin/arch-update/*.sh` + `/usr/local/bin/arch-open-terminal.sh` | `arch-update-checker/` |
 | `~/.config/systemd/user/kernel-update-notify.{service,timer}` | `systemd/user/` |
+| `~/.config/systemd/user/arch-update-notify.service` | `systemd/user/` |
+| `/etc/systemd/system/arch-update-checker.{service,timer}` | `systemd/system/` |
 
 ## Flujo
 
 1. Editar el script **operativo** en su ruta del sistema.
-2. Copiarlo al repo: `cp ~/kernel-update.sh ~/cizen-linux-kernel-update/kernel-update/`
+2. Copiarlo al repo: `cp /usr/local/bin/kernel-update/kernel-update.sh ~/cizen-linux-kernel-update/kernel-update/`
 3. Commitear y subir:
 
 ```bash

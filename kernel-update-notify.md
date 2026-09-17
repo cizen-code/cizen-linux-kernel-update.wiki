@@ -8,7 +8,7 @@ kernel instalado.
 
 1. Consulta `latest_stable` (línea X.Y.Z) de kernel.org.
 2. Compara con la versión Cizen instalada (`pacman -Q linux-cizen-v3`,
-   fallback a `~/linux-*-cizen-v3.config`).
+   fallback a `/usr/local/bin/kernel-update/profiles/linux-*-cizen-v3.config`).
 3. Si kernel.org publica una release posterior → notifica una **única vez
    por release** (estado persistente en `~/.local/state/kernel-update/`).
 4. Si el kernel local supera lo notificado → limpia la marca para no perder
@@ -17,8 +17,8 @@ kernel instalado.
 ## Uso
 
 ```bash
-./kernel-update-notify.sh            # ejecución normal (timer/oneshot)
-./kernel-update-notify.sh --dry-run  # imprime la decisión sin notificar
+/usr/local/bin/kernel-update/kernel-update-notify.sh            # ejecución normal (timer/oneshot)
+/usr/local/bin/kernel-update/kernel-update-notify.sh --dry-run  # imprime la decisión sin notificar
 systemctl --user enable --now kernel-update-notify.timer  # cada 6 h
 ```
 
@@ -28,6 +28,7 @@ systemctl --user enable --now kernel-update-notify.timer  # cada 6 h
 - `CIZEN_KERNEL_LOCAL_VERSION` — fuerza la versión local (tests)
 - `CIZEN_NOTIFY_BIN` — binario de notificación (por defecto `notify-send`)
 - `CIZEN_KERNEL_SCRIPT` / `CIZEN_KERNEL_MENU_SCRIPT` — rutas de los scripts
+- `CIZEN_CONFIG_DIR` — dir de configs base (por defecto `<dir de KERNEL_SCRIPT>/profiles`)
 
 ## Acción de la notificación
 

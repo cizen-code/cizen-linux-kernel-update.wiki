@@ -1,8 +1,8 @@
 # arch-update-checker — suite del sistema
 
-Scripts que viven en `/usr/local/bin/` y comprueban actualizaciones de
-**Arch Linux**: repositorios oficiales, AUR, Flatpak y noticias oficiales.
-Generan un resumen en `/var/cache/arch-update-checker/pending`.
+Scripts instalados en `/usr/local/bin/arch-update/` que comprueban
+actualizaciones de **Arch Linux**: repositorios oficiales, AUR, Flatpak y
+noticias oficiales. Generan un resumen en `/var/cache/arch-update-checker/pending`.
 
 > Nota: la consulta de kernel.org se retiró de esta suite (2026-09-16); el
 > kernel lo vigila por separado `kernel-update-notify.sh`.
@@ -14,8 +14,14 @@ Generan un resumen en `/var/cache/arch-update-checker/pending`.
 | `arch-update-checker.sh` | Consulta repos oficiales + AUR + Flatpak + noticias; escribe el resumen |
 | `arch-apply-updates.sh` | Aplica las actualizaciones (`pacman -Syu`, AUR, Flatpak) |
 | `arch-update-notify-agent.sh` | Notificación de escritorio con acciones (Actualizar / Detalles) |
+| `arch-update-notify-user.sh` | Wrapper del agente para la unit de usuario |
 | `arch-show-pending.sh` | Muestra las actualizaciones pendientes |
-| `arch-open-terminal.sh` | Abre una terminal con una ruta/comando (helpers) |
+| `arch-open-terminal.sh` | Abre una terminal con una ruta/comando (helper **compartido**; vive en `/usr/local/bin/`) |
+
+## Units systemd
+
+- Sistema: `/etc/systemd/system/arch-update-checker.{service,timer}` (timer cada 6 h).
+- Usuario: `~/.config/systemd/user/arch-update-notify.service` (oneshot al iniciar sesión gráfica).
 
 > Reinicio seguro de servicios: `arch-apply-updates.sh` reinicia los servicios
 > cuyos paquetes se actualizaron, pero **nunca** los críticos/no reiniciables en

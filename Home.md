@@ -9,11 +9,13 @@ prioridad.
 
 | Componente | Ruta | Descripción |
 |---|---|---|
-| Motor de kernel | `kernel-update.sh` | Descarga → Kconfig → build → pacman → UKI |
-| Notificador | `kernel-update-notify.sh` | Vigila releases de kernel.org, notifica una vez por release |
-| Menú interactivo | `kernel-update-menu.sh` | Elige modo antes de compilar |
-| Suite del sistema | `arch-update-checker/*` | Repos oficiales + AUR + Flatpak + noticias |
-| Timer de usuario | `systemd/user/*` | Notificación cada 6 h |
+| Motor de kernel | `/usr/local/bin/kernel-update/kernel-update.sh` | Descarga → Kconfig → build → pacman → UKI |
+| Notificador | `/usr/local/bin/kernel-update/kernel-update-notify.sh` | Vigila releases de kernel.org, notifica una vez por release |
+| Menú interactivo | `/usr/local/bin/kernel-update/kernel-update-menu.sh` | Elige modo antes de compilar |
+| Config base | `/usr/local/bin/kernel-update/profiles/` | Perfil + `linux-*-cizen-v3.config` |
+| Suite del sistema | `/usr/local/bin/arch-update/` | Repos oficiales + AUR + Flatpak + noticias |
+| Helper compartido | `/usr/local/bin/arch-open-terminal.sh` | Abre terminal (lo usan ambas suites) |
+| Units | `~/.config/systemd/user/` + `/etc/systemd/system/` | Timers + oneshots |
 
 ## Enlaces
 
