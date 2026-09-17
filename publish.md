@@ -30,3 +30,20 @@ git push
 
 - Autenticación por **SSH** (llave `~/.ssh/id_ed25519`), sin tokens.
 - El `.gitignore` excluye artefactos de build, `.config` y secretos.
+
+## Wiki
+
+La documentación pública es este repo aparte:
+`~/cizen-linux-kernel-update.wiki/` (rama `master`, remoto
+`git@github.com:cizen-code/cizen-linux-kernel-update.wiki.git`). Tras publicar
+cambios en los scripts, actualiza las páginas afectadas y súbelas igual:
+
+```bash
+cd ~/cizen-linux-kernel-update.wiki
+git add -A
+git commit -m "Wiki: descripción del cambio"
+git push
+```
+
+Páginas: `Home`, `kernel-update-menu`, `kernel-update-notify`,
+`arch-update-checker`, `publish`.

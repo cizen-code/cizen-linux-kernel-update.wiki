@@ -17,6 +17,13 @@ Generan un resumen en `/var/cache/arch-update-checker/pending`.
 | `arch-show-pending.sh` | Muestra las actualizaciones pendientes |
 | `arch-open-terminal.sh` | Abre una terminal con una ruta/comando (helpers) |
 
+> Reinicio seguro de servicios: `arch-apply-updates.sh` reinicia los servicios
+> cuyos paquetes se actualizaron, pero **nunca** los críticos/no reiniciables en
+> caliente (dbus, gestores de display y sesión gráfica, `getty@*`, red y
+> subsistemas del núcleo de systemd); esos quedan para un reinicio del sistema.
+> El conjunto actualizado se calcula del `pacman.log` real (no de `pacman -Quq`
+> previo) y el reinicio se hace unidad por unidad.
+
 ## Variables útiles
 
 - `--skip-news` — omite la consulta de noticias de Arch

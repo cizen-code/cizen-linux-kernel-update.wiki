@@ -8,13 +8,23 @@ El menú interactivo abre una terminal y deja elegir el modo antes de ejecutar
 
 | Opción | Modo | Comando | Uso |
 |---|---|---|---|
-| 1 | check | `kernel-update.sh --check` | Valida la configuración; ofrece compilar después |
-| 2 | checkfast | `CIZEN_BUILD_PRIORITY=normal kernel-update.sh --check` | Ídem a plena prioridad |
-| 3 | build | `kernel-update.sh` | Compila e instala |
-| 4 | buildfast | `CIZEN_BUILD_PRIORITY=normal kernel-update.sh` | Compila a plena prioridad |
-| 5 | force | `kernel-update.sh --force` | Recompila forzando |
+| 1 | check | `kernel-update.sh --absorb-rebels --check` | Valida la configuración; ofrece compilar después |
+| 2 | checkfast | `CIZEN_BUILD_PRIORITY=normal kernel-update.sh --absorb-rebels --check` | Ídem a plena prioridad |
+| 3 | build | `kernel-update.sh --absorb-rebels` | Compila e instala |
+| 4 | buildfast | `CIZEN_BUILD_PRIORITY=normal kernel-update.sh --absorb-rebels` | Compila a plena prioridad |
+| 5 | force | `kernel-update.sh --force` | Recompila forzando (no absorbe rebeldes) |
 | 6 | check-update | `kernel-update.sh --check-update` | Consulta la release estable sin modificar |
 | 0 | salir | — | Cierra el menú |
+
+## Flag `--absorb-rebels`
+
+Las opciones 1-4 lo añaden por defecto (5=force no). Cuando la validación
+detecta símbolos de `OPTS_DISABLE` que Kconfig conserva a `=y/=m` por
+dependencias internas y que aún no están en `EXPECTED_REBELS`, los mueve a
+`EXPECTED_REBELS` en el archivo de perfil (con backup `.bak-<ts>` y `bash -n`
+previo a sustituir), recarga el perfil, reconstruye los arrays efectivos y
+revalida. Así el mismo chequeo termina limpio y no se repiten los warnings
+entre ejecuciones.
 
 ## Uso
 
@@ -32,4 +42,5 @@ El menú interactivo abre una terminal y deja elegir el modo antes de ejecutar
 ## Atajos equivalentes en `~/.bashrc`
 
 Las funciones `kcheck`, `kcheckfast`, `kbuild`, `kbuildfast`, `kforce` del
-shell hacen lo mismo que las opciones del menú.
+shell hacen lo mismo que las opciones del menú. `kcheck`/`kcheckfast` y
+`kbuild`/`kbuildfast` añaden `--absorb-rebels`; `kforce` no.
