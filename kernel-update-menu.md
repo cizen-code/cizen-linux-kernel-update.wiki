@@ -44,7 +44,13 @@ entre ejecuciones.
 ```bash
 /usr/local/bin/kernel-update/kernel-update-menu.sh          # sin versión remota (consulta hábil)
 /usr/local/bin/kernel-update/kernel-update-menu.sh <remote> # con versión remota en el encabezado
+kmenu                                                        # acceso directo por PATH (consulta la stable de kernel.org)
 ```
+
+`kmenu` está en `~/.local/bin` (ya en `PATH`): consulta `releases.json` de
+kernel.org y pasa la `latest_stable` como `[remote]` del menú. Si kernel.org no
+responde, abre el menú igualmente sin remota. Es la alternativa manual a los
+alias y a la notificación, sin depender de `~/.bashrc`.
 
 ## Variables de entorno
 
