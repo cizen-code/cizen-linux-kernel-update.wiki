@@ -12,6 +12,8 @@ prioridad.
 | Motor de kernel | `/usr/local/bin/kernel-update/kernel-update.sh` | Descarga → Kconfig → build → pacman → UKI |
 | Notificador | `/usr/local/bin/kernel-update/kernel-update-notify.sh` | Vigila releases de kernel.org, notifica una vez por release |
 | Menú interactivo | `/usr/local/bin/kernel-update/kernel-update-menu.sh` | Elige modo antes de compilar |
+| Verificación post-boot | `/usr/local/bin/kernel-update/kernel-update-verify.sh` | Tras cada arranque compara perfil/boot/journal |
+| Rollback dual-kernel | `/usr/local/bin/kernel-update/kernel-update-rollback.sh` | Restaura el kernel previo archivado (`krollback`) |
 | Config base | `/usr/local/bin/kernel-update/profiles/` | Perfil + `linux-*-cizen-v3.config` |
 | Suite del sistema | `/usr/local/bin/arch-update/` | Repos oficiales + AUR + Flatpak + noticias |
 | Helper compartido | `/usr/local/bin/arch-open-terminal.sh` | Abre terminal (lo usan ambas suites) |

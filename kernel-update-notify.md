@@ -26,6 +26,9 @@ systemctl --user enable --now kernel-update-notify.timer  # cada 6 h
 
 - `KERNEL_RELEASES_JSON_URL` — fuente de releases.json
 - `CIZEN_KERNEL_LOCAL_VERSION` — fuerza la versión local (tests)
+- `CIZEN_KERNEL_TRACK` — `stable` (default) o `longterm` (LTS mayor según
+  `releases.json`, moniker `longterm|lts`; requiere jq, sin jq degrada a stable).
+  Consistente con `kernel-update.sh`
 - `CIZEN_NOTIFY_BIN` — binario de notificación (por defecto `notify-send`)
 - `CIZEN_KERNEL_SCRIPT` / `CIZEN_KERNEL_MENU_SCRIPT` — rutas de los scripts
 - `CIZEN_CONFIG_DIR` — dir de configs base (por defecto `<dir de KERNEL_SCRIPT>/profiles`)
