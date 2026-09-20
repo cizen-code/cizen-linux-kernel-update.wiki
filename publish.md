@@ -11,6 +11,9 @@ copias para publicar.
 | `/usr/local/bin/kernel-update/kernel-update.sh` | `kernel-update/kernel-update.sh` |
 | `/usr/local/bin/kernel-update/kernel-update-notify.sh` | `kernel-update/kernel-update-notify.sh` |
 | `/usr/local/bin/kernel-update/kernel-update-menu.sh` | `kernel-update/kernel-update-menu.sh` |
+| `/usr/local/bin/kernel-update/kernel-update-verify.sh` | `kernel-update/kernel-update-verify.sh` |
+| `/usr/local/bin/kernel-update/kernel-update-rollback.sh` | `kernel-update/kernel-update-rollback.sh` |
+| `/usr/local/bin/kernel-update/tests/selftest.sh` | `kernel-update/tests/selftest.sh` |
 | `/usr/local/bin/kernel-update/profiles/` | `kernel-update/profiles/` |
 | `/usr/local/bin/arch-update/*.sh` + `/usr/local/bin/arch-open-terminal.sh` | `arch-update-checker/` |
 | `~/.config/systemd/user/kernel-update-notify.{service,timer}` | `systemd/user/` |

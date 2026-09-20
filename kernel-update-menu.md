@@ -14,25 +14,91 @@ El menú interactivo abre una terminal y deja elegir el modo antes de ejecutar
 | 4 | buildfast | `CIZEN_BUILD_PRIORITY=normal kernel-update.sh --absorb-rebels` | Compila a plena prioridad |
 | 5 | force | `kernel-update.sh --force` | Recompila forzando (no absorbe rebeldes) |
 | 6 | check-update | `kernel-update.sh --check-update` | Consulta la release estable sin modificar |
-| 7 | build-bore | `kernel-update.sh --absorb-rebels --bore` | Compila con el scheduler BORE |
-| 8 | boresfast | `CIZEN_BUILD_PRIORITY=normal kernel-update.sh --absorb-rebels --bore` | Compila BORE a plena prioridad |
+| 7 | build-bore | `kernel-update.sh --absorb-rebels --patch bore` | Compila con el scheduler BORE |
+| 8 | boresfast | `CIZEN_BUILD_PRIORITY=normal kernel-update.sh --absorb-rebels --patch bore` | Compila BORE a plena prioridad |
 | 9 | rollback | `kernel-update-rollback.sh` | Restaura el kernel previo archivado (krollback) |
+| 10 | kcfg | `kernel-update.sh --absorb-rebels --menuconfig` | Edita la config validada con menuconfig |
+| 11 | selftest | `kernel-update.sh --selftest` | Autoevaluación del motor (sin sudo/red) |
+| 12 | changelog | `kernel-update.sh --changelog` | Bumpea versión + borrador de changelog |
 | 0 | salir | — | Cierra el menú |
 
-## BORE scheduler (`--bore`)
+## Parches de terceros (`--patch <n>` / `CIZEN_PATCHES`)
 
-Las opciones 7 y 8 aplican el parche BORE (Burst-Oriented Response Enhancer)
-sobre el scheduler EEVDF vanilla, priorizando tareas menos "bursty" (compositor,
-terminal, juegos) para mejorar la responsividad interactiva. El parche se busca
-por rama `X.Y` del objetivo en el repo CachyOS; si el forward-port de CachyOS no
-aplica limpio sobre la release final `X.Y.Z`, el motor degrada automáticamente al
-parche del autor (`0001-bore.patch`). `kernel-update.sh --bore` también se puede
-pasar a mano a cualquier check/build. La compilación puede cancelarse en cualquier
-momento con **Ctrl+C** (make limpia sus `.o` parciales).
+El motor tiene un framework declarativo de parches. Cada parche es un descriptor
+(`patch_desc_<n>`) con URL por rama `X.Y`, fichero principal + respaldo upstream,
+símbolos Kconfig y marcadores de árbol ya parcheado:
+
+- **Descarga siempre en fresco** (`rm -f` del destino en cada intento +
+  `--auto-file-renaming=false`), valida por tamaño + cadena mágica + `patch
+  --dry-run`.
+- Si el forward-port del repo no aplica limpio sobre la release final `X.Y.Z`,
+  **degrada automáticamente al parche del autor**.
+- Un árbol conservado ya parcheado se detecta por marcadores y **no se
+  re-descargan ni re-aplican**.
+- Los símbolos del parche se registran como `ENABLE` + rebeldes esperados, sin
+  ensuciar la validación ni abortar `--strict`.
+- Fallo → warning y build vanilla (un parche nunca rompe la build).
+
+Único plugin actual: **bore** (CachyOS `0001-bore-cachy.patch`, respaldo
+`0001-bore.patch` del autor). `--bore` y `CIZEN_ENABLE_BORE=1` siguen
+funcionando como sinónimos de `--patch bore`. Repetible:
+`kernel-update.sh 7.2.6 --patch bore --patch <otro>` o
+`CIZEN_PATCHES="bore,<otro>"`.
+
+La compilación puede cancelarse en cualquier momento con **Ctrl+C** (make limpia
+sus `.o` parciales; `timeout --foreground` con `--kill-after=60s` de red de
+seguridad).
+
+## Sin release nueva — confirmación de recompilación
+
+Al elegir una opción de compilación (3/4/5/7/8) sin versión explícita y con el
+kernel instalado == stable de kernel.org, **el motor pregunta**:
+
+```
+¿Quieres continuar con la recompilación del kernel 7.2.6? [S/n]
+```
+
+- **S** → fija la versión instalada y continúa la recompilación (aplica el
+  perfil pendiente y/o BORE).
+- **N** (o sin terminal) → "Recompilación cancelada" y sale sin hacer nada.
+
+Así se puede recompilar la versión instalada aunque no haya release nueva.
+
+## kcfg — edición visual (`--menuconfig`)
+
+Tras la validación + `--absorb-rebels`, abre `make menuconfig` sobre la config
+Cizen ya validada (requiere TTY y ncurses; sin ellos se omite suave). Al salir:
+re-audita y revalida — un cambio roto **no se deja pasar** — y guarda
+`menuconfig-diff-<ts>.txt` con las sugerencias de entrada `OPTS_*`
+(nuevos→`OPTS_ENABLE`, retirados→`OPTS_DISABLE`, cambiados→`OPTS_SETVAL`/
+`OPTS_SETSTR`). La config editada se promueve a base.
+
+## selftest — autoevaluación (`--selftest`)
+
+Sin sudo/red: `bash -n` del motor, carga del perfil + contradicciones,
+herramientas (patch/aria2c/xz/gpg/tar/ccache/clang/ld.lld/pahole) y el harness
+`tests/selftest.sh` de la suite. Terminal no interactiva no bloquea.
+
+## changelog — mantenimiento (`--changelog`)
+
+Bumpea cabecera + `SCRIPT_VERSION` (`X.Y.Z → X.Y.(Z+1)`) e inserta un bloque de
+changelog borrador al top con el `git diff --stat` del espejo como referencia.
+**No hace commit**: el texto lo completa el mantenedor.
+
+## BTF / clang / repo local
+
+- `--btf` / `CIZEN_BTF=1` — fuerza `CONFIG_DEBUG_INFO` + `DEBUG_INFO_BTF`;
+  pide instalar `pahole` si falta (opcional); degrada a sin-BTF si no se puede.
+- `--clang` / `CIZEN_CLANG=1` — build LLVM/Clang (`LLVM=1`, `ld.lld`); si falta
+  clang o lld → warning y build GCC.
+- `--publish-repo` / `CIZEN_PUBLISH_REPO=<dir>` — tras instalar con éxito, copia
+  el `.pkg.tar.zst` a un repo local pacman (default `/var/lib/kernel-update/repo`,
+  db `cizen-linux`) vía `repo-add`, para las VMs; requiere `pacman-contrib`.
+  El resumen final imprime las líneas `[cizen-linux]` / `Server = file://…`.
 
 ## Flag `--absorb-rebels`
 
-Las opciones 1-4 lo añaden por defecto (5=force no). Cuando la validación
+Las opciones 1-4 y 7/8 lo añaden por defecto (5=force no). Cuando la validación
 detecta símbolos de `OPTS_DISABLE` que Kconfig conserva a `=y/=m` por
 dependencias internas y que aún no están en `EXPECTED_REBELS`, los mueve a
 `EXPECTED_REBELS` en el archivo de perfil (con backup `.bak-<ts>` y `bash -n`
@@ -83,7 +149,9 @@ el paquete nuevo; si cambiaste `/etc/kernel/cmdline`, la UKI debe regenerarse co
 `CIZEN_VERIFY_BOOT_MIN_DELTA`=3 s); (c) patrones de regresión del journal
 (oops/panic/Call Trace/GPU hang/hung_task/OOM/WARNING). Solo notifica
 discrepancias o el primer arranque de un kernel nuevo. Manual: `kverify
---dry-run` imprime sin notificar.
+--dry-run` imprime sin notificar. La firma de build (`write_verify_signature`)
+graba `version/bore/pkgrel/profile_sha/patches/btf/clang/ts` para que el
+verificador compruebe también parches, BORE y BTF del kernel arrancado.
 
 ## Variables de entorno
 
@@ -95,12 +163,19 @@ discrepancias o el primer arranque de un kernel nuevo. Manual: `kverify
 - `CIZEN_SNAPSHOT` — `1` (default): snapshot btrfs readonly de `/` antes de instalar; `0` lo desactiva
 - `CIZEN_ROLLBACK_DIR` — dir de archives de rollback (por defecto `/var/lib/kernel-update/rollback`)
 - `CIZEN_VERIFY_STATE_DIR` — estado del verificador (por defecto `~/.local/state/kernel-update`)
+- `CIZEN_PATCHES` — parches de terceros separados por coma (p. ej. `"bore"`); `--patch` lo repite
+- `CIZEN_BTF` / `CIZEN_CLANG` — `1` para build con BTF (pahole) o LLVM/Clang
+- `CIZEN_PUBLISH_REPO` — dir del repo local pacman (por defecto `/var/lib/kernel-update/repo`)
+- `CIZEN_BUILD_PRIORITY` — `normal` compila a plena prioridad (sin nice/ionice)
+- `CIZEN_NO_AUTOINSTALL` — `1` para no ofrecer autoinstalar dependencias
 
 ## Atajos equivalentes en `~/.bashrc`
 
 Las funciones `kcheck`, `kcheckfast`, `kbuild`, `kbuildfast`, `kforce`,
-`kbuildbore`, `kbuildborefast`, `krollback`, `kverify` del shell hacen lo mismo
-que las opciones del menú (krollback→opción 9). `kcheck`/`kcheckfast`,
+`kbuildbore`, `kbuildborefast`, `kcfg`, `kselftest`, `kchangelog`,
+`krollback`, `kverify` del shell hacen lo mismo que las opciones del menú
+(9→rollback, 10→kcfg, 11→selftest, 12→changelog). `kcheck`/`kcheckfast`,
 `kbuild`/`kbuildfast` y `kbuildbore`/`kbuildborefast` añaden `--absorb-rebels`;
-`kforce` no. Los alias `kbuildbore` y `kbuildborefast` corresponden a las
-opciones 7 y 8 (BORE).
+`kforce` no. `kcfg` añade `--menuconfig`; `kselftest`/`kchangelog` no alteran el
+flujo de build. Hay wrappers equivalentes en `~/.local/bin/{kcfg,kselftest,
+kchangelog,krollback}`.
