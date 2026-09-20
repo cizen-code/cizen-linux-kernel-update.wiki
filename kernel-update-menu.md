@@ -14,7 +14,20 @@ El menú interactivo abre una terminal y deja elegir el modo antes de ejecutar
 | 4 | buildfast | `CIZEN_BUILD_PRIORITY=normal kernel-update.sh --absorb-rebels` | Compila a plena prioridad |
 | 5 | force | `kernel-update.sh --force` | Recompila forzando (no absorbe rebeldes) |
 | 6 | check-update | `kernel-update.sh --check-update` | Consulta la release estable sin modificar |
+| 7 | build-bore | `kernel-update.sh --absorb-rebels --bore` | Compila con el scheduler BORE |
+| 8 | boresfast | `CIZEN_BUILD_PRIORITY=normal kernel-update.sh --absorb-rebels --bore` | Compila BORE a plena prioridad |
 | 0 | salir | — | Cierra el menú |
+
+## BORE scheduler (`--bore`)
+
+Las opciones 7 y 8 aplican el parche BORE (Burst-Oriented Response Enhancer)
+sobre el scheduler EEVDF vanilla, priorizando tareas menos "bursty" (compositor,
+terminal, juegos) para mejorar la responsividad interactiva. El parche se busca
+por rama `X.Y` del objetivo en el repo CachyOS; si el forward-port de CachyOS no
+aplica limpio sobre la release final `X.Y.Z`, el motor degrada automáticamente al
+parche del autor (`0001-bore.patch`). `kernel-update.sh --bore` también se puede
+pasar a mano a cualquier check/build. La compilación puede cancelarse en cualquier
+momento con **Ctrl+C** (make limpia sus `.o` parciales).
 
 ## Flag `--absorb-rebels`
 
@@ -42,6 +55,8 @@ entre ejecuciones.
 
 ## Atajos equivalentes en `~/.bashrc`
 
-Las funciones `kcheck`, `kcheckfast`, `kbuild`, `kbuildfast`, `kforce` del
-shell hacen lo mismo que las opciones del menú. `kcheck`/`kcheckfast` y
-`kbuild`/`kbuildfast` añaden `--absorb-rebels`; `kforce` no.
+Las funciones `kcheck`, `kcheckfast`, `kbuild`, `kbuildfast`, `kforce`,
+`kbuildbore`, `kbuildborefast` del shell hacen lo mismo que las opciones del
+menú. `kcheck`/`kcheckfast`, `kbuild`/`kbuildfast` y `kbuildbore`/`kbuildborefast`
+añaden `--absorb-rebels`; `kforce` no. Los alias `kbuildbore` y `kbuildborefast`
+corresponden a las opciones 7 y 8 (BORE).
