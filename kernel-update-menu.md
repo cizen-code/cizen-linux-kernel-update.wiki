@@ -47,7 +47,10 @@ funcionando como sinónimos de `--patch bore`. Repetible:
 
 La compilación puede cancelarse en cualquier momento con **Ctrl+C** (make limpia
 sus `.o` parciales; `timeout --foreground` con `--kill-after=60s` de red de
-seguridad).
+seguridad). Al cancelar, el motor lo reconoce como acción del usuario
+(«La compilación fue cancelada por el usuario; no es un error») y conserva el
+tmpfs/árbol para reanudar — no lo muestra como error, aunque el shell reporta
+el status 130 de SIGINT.
 
 ## Sin release nueva — confirmación de recompilación
 
