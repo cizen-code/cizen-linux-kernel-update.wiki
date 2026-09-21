@@ -129,7 +129,10 @@ Antes de instalar, `kernel-update.sh` archiva con sudo el kernel **en ejecución
 (módulos `usr/lib/modules/<rel>`, `boot/vmlinuz-linux-cizen-v3` y la UKI
 `boot/EFI/Linux/arch-linux-cizen-v3.efi`) como `tar --xz` en
 `/var/lib/kernel-update/rollback/` (override `CIZEN_ROLLBACK_DIR`); conserva el
-último. Para restaurarlo:
+último (desde v27.24.3 solo se guarda el kernel **previo**: poda a una única
+copia, la de mayor versión que no sea la en ejecución; si vuelve a archivar una
+release ya archivada también poda por si quedaran copias antiguas). Para
+restaurarlo:
 
 ```bash
 krollback --list     # lista archives (necesita sudo para leer el dir root)
