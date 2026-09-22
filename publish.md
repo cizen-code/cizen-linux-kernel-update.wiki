@@ -9,6 +9,7 @@ copias para publicar.
 | Operativo (sistema) | Espejo en el repo |
 |---|---|
 | `/usr/local/bin/kernel-update/kernel-update.sh` | `kernel-update/kernel-update.sh` |
+| `/usr/local/bin/kernel-update/podar-modulos.sh` | `kernel-update/podar-modulos.sh` |
 | `/usr/local/bin/kernel-update/kernel-update-notify.sh` | `kernel-update/kernel-update-notify.sh` |
 | `/usr/local/bin/kernel-update/kernel-update-menu.sh` | `kernel-update/kernel-update-menu.sh` |
 | `/usr/local/bin/kernel-update/kernel-update-verify.sh` | `kernel-update/kernel-update-verify.sh` |
