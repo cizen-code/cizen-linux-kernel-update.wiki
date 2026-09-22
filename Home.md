@@ -26,3 +26,4 @@ prioridad.
 - [kernel-update-notify (notificador de releases)](kernel-update-notify)
 - [arch-update-checker (suite del sistema)](arch-update-checker)
 - [Publicar cambios](publish)
+- [CHANGELOG.md](https://github.com/cizen-code/cizen-linux-kernel-update/blob/main/CHANGELOG.md)

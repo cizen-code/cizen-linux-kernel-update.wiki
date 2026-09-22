@@ -14,13 +14,16 @@ El menú interactivo abre una terminal y deja elegir el modo antes de ejecutar
 | 4 | buildfast | `CIZEN_BUILD_PRIORITY=normal kernel-update.sh --absorb-rebels` | Compila a plena prioridad |
 | 5 | force | `kernel-update.sh --force` | Recompila forzando (no absorbe rebeldes) |
 | 6 | check-update | `kernel-update.sh --check-update` | Consulta la release estable sin modificar |
-| 7 | build-bore | `kernel-update.sh --absorb-rebels --patch bore` | Compila con el scheduler BORE |
-| 8 | boresfast | `CIZEN_BUILD_PRIORITY=normal kernel-update.sh --absorb-rebels --patch bore` | Compila BORE a plena prioridad |
+| 7 | buildbore | `kernel-update.sh --absorb-rebels --patch bore` | Compila con el scheduler BORE (baja) |
+| 8 | buildborefast | `CIZEN_BUILD_PRIORITY=normal kernel-update.sh --absorb-rebels --patch bore` | Compila BORE a plena prioridad |
 | 9 | rollback | `kernel-update-rollback.sh` | Restaura el kernel previo archivado (krollback) |
 | 10 | kcfg | `kernel-update.sh --absorb-rebels --menuconfig` | Edita la config validada con menuconfig |
 | 11 | selftest | `kernel-update.sh --selftest` | Autoevaluación del motor (sin sudo/red) |
-| 12 | changelog | `kernel-update.sh --changelog` | Bumpea versión + borrador de changelog |
+| 12 | changelog | `kernel-update.sh --changelog` | Bumpea versión + borrador en `CHANGELOG.md` |
 | 0 | salir | — | Cierra el menú |
+
+> **Modo lite (único, v27.25.4):** toda compilación se adelgaza con `make
+> localmodconfig` (módulos cargados + allowlist). No existe build "completo".
 
 ## Parches de terceros (`--patch <n>` / `CIZEN_PATCHES`)
 
@@ -84,9 +87,16 @@ herramientas (patch/aria2c/xz/gpg/tar/ccache/clang/ld.lld/pahole) y el harness
 
 ## changelog — mantenimiento (`--changelog`)
 
-Bumpea cabecera + `SCRIPT_VERSION` (`X.Y.Z → X.Y.(Z+1)`) e inserta un bloque de
-changelog borrador al top con el `git diff --stat` del espejo como referencia.
-**No hace commit**: el texto lo completa el mantenedor.
+Bumpea banner + `SCRIPT_VERSION` del motor (`X.Y.Z → X.Y.(Z+1)`) y añade al top
+de **`CHANGELOG.md`** (raíz del repo) un borrador con el `git diff --stat` del
+espejo como referencia. **No hace commit**: el texto lo completa el mantenedor.
+
+- Desde **v27.26.0** el historial ya no vive en la cabecera de `kernel-update.sh`;
+  vive en `CHANGELOG.md` y la cabecera queda para la doc breve (OBJETIVOS/USO).
+- El `awk` del bump solo toca banner + `SCRIPT_VERSION`; el borrador se escribe
+  con `mv` atómico tras `bash -n` del motor (si el borrador no pasa, no se aplica).
+- Destino: `CIZEN_CHANGELOG_FILE` (override) · `../CHANGELOG.md` respecto del
+  motor (layout de repo) si existe · junto al motor (se crea si falta).
 
 ## BTF / clang / repo local
 
@@ -112,10 +122,15 @@ entre ejecuciones.
 ## Uso
 
 ```bash
-/usr/local/bin/kernel-update/kernel-update-menu.sh          # sin versión remota (consulta hábil)
+/usr/local/bin/kernel-update/kernel-update-menu.sh          # sin versión remota (auto-consulta)
 /usr/local/bin/kernel-update/kernel-update-menu.sh <remote> # con versión remota en el encabezado
 Kupdate                                                      # acceso directo por PATH (consulta la stable de kernel.org)
 ```
+
+Sin argumento y en terminal interactiva, el menú consulta `latest_stable` de
+kernel.org (máx. 6 s, `curl` con fallback a `wget`) y muestra la stable en la
+cabecera; sin conexión muestra «desconocida» y remite a la opción 6
+(`--check-update`). El notificador le pasa la versión como `[remote]`.
 
 `Kupdate` está en `~/.local/bin` (ya en `PATH`): consulta `releases.json` de
 kernel.org y pasa la `latest_stable` como `[remote]` del menú. Si kernel.org no
@@ -165,6 +180,7 @@ verificador compruebe también parches, BORE y BTF del kernel arrancado.
 - `CIZEN_KERNEL_MENU_SCRIPT` — ruta del menú
 - `CIZEN_CONFIG_DIR` — dir de configs base (por defecto `<dir del script>/profiles`)
 - `KERNEL_RELEASES_JSON_URL` — fuente de releases.json (por defecto kernel.org)
+- `CIZEN_CHANGELOG_FILE` — ruta del `CHANGELOG.md` destino de `--changelog` (override)
 - `CIZEN_KERNEL_TRACK` — `stable` (default) o `longterm` (LTS): rama de kernel.org que se sigue
 - `CIZEN_SNAPSHOT` — `1` (default): snapshot btrfs readonly de `/` antes de instalar; `0` lo desactiva
 - `CIZEN_ROLLBACK_DIR` — dir de archives de rollback (por defecto `/var/lib/kernel-update/rollback`)
